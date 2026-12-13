@@ -1,6 +1,6 @@
 # Blackjack-engine
 Simple blackjack game that can be run locally.
-- Blackjack pays 3:2
+- Blackjack pays 3:2 (half dollars are tracked, so odd bets pay the exact amount)
 - Dealer stands on all 17s, or hits soft 17 (toggleable in options)
 - Insurance with American peek on dealer Ace or 10
 - Even money offered on a player blackjack against a dealer Ace
@@ -10,9 +10,15 @@ Simple blackjack game that can be run locally.
 
 ## Features
 
+### Table Looks
+- Four looks: Green, Midnight, Vaporwave and Water
+- Green and Midnight are still. The last two are full animated backgrounds, not overlays.
+- Each animated look builds a new random scene on every load
+- Animated looks draw one still frame if your system asks for reduced motion
+
 ### Multi-Deck Shoe
 - Choose 1, 2, 4, 6, or 8 decks
-- Persistent shoe mode carries cards across hands, tracks a discard tray, and reshuffles at a 25% cut card
+- Persistent shoe mode carries cards across hands and reshuffles at a 25% cut card
 - Single deck without persistence reshuffles every hand (on by default)
 
 ### Side Bets
@@ -28,7 +34,7 @@ Simple blackjack game that can be run locally.
 ### Session Stats
 - Hands played, win rate, net result, current streak, and best streak
 
-**Mobile optimized, but keyboard shortcuts are incldued** 
+**Mobile friendly, with keyboard shortcuts**
 
 ## Keyboard Shortcuts
 

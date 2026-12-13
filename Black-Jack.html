@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Traditional Blackjack</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='52' font-size='58' text-anchor='middle' fill='%23d4a843'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
     <style>
         :root {
             --felt: #0d5c3b;
@@ -57,10 +58,39 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             padding: 8px 16px;
             background: rgba(0,0,0,0.35);
             border-radius: 10px;
             border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .hud-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.18);
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+
+        .hud-btn:hover, .hud-btn[aria-expanded="true"] {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(212,168,67,0.12);
         }
 
         #header h1 {
@@ -186,7 +216,7 @@
         #result-message {
             font-size: 1.4rem;
             font-weight: bold;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.95), 0 0 18px rgba(0,0,0,0.8);
             letter-spacing: 1px;
             min-height: 1.6rem;
         }
@@ -388,25 +418,11 @@
 
         .modal-buttons { display: flex; gap: 12px; justify-content: center; }
 
-        #theme-toggle {
-            position: fixed;
-            top: 12px; right: 12px;
-            z-index: 50;
-            background: rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.15);
-            color: var(--text);
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-family: var(--font-main);
-            font-size: 0.85rem;
-        }
-
         #theme-panel {
             position: fixed;
-            top: 50px; right: 12px;
-            width: 220px;
-            max-height: calc(100vh - 70px);
+            top: 92px; right: 20px;
+            width: 240px;
+            max-height: calc(100vh - 112px);
             overflow-y: auto;
             background: rgba(15,15,15,0.97);
             border: 1px solid rgba(255,255,255,0.12);
@@ -420,28 +436,91 @@
         #theme-panel.show { display: block; }
 
         .presets-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
         }
 
         .preset-btn {
             background: rgba(255,255,255,0.08);
             border: 1px solid rgba(255,255,255,0.15);
             color: var(--text);
-            padding: 10px;
+            padding: 9px 6px;
             border-radius: 6px;
             font-family: var(--font-main);
-            font-size: 0.9rem;
+            font-size: 0.82rem;
             cursor: pointer;
-            transition: background 0.2s, border-color 0.2s;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
             text-align: center;
             width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .preset-btn:hover {
-            background: rgba(212,168,67,0.15);
+            background: rgba(255,255,255,0.12);
             border-color: var(--accent);
+        }
+
+        .preset-btn.active {
+            background: rgba(255,255,255,0.14);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .look-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.4);
+            flex-shrink: 0;
+        }
+
+        .panel-heading {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            opacity: 0.55;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .panel-note {
+            font-size: 0.66rem;
+            line-height: 1.4;
+            opacity: 0.45;
+            margin-top: 7px;
+            text-align: center;
+        }
+
+        /* The animated look sits under the content, never over it. */
+        #felt-fx {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        #table.fx-on #felt-fx { opacity: 1; }
+
+        #table > *:not(#felt-fx) {
+            position: relative;
+            z-index: 1;
+        }
+
+        #table[data-border="wood"] {
+            box-shadow: inset 0 0 0 3px rgba(0,0,0,0.28), inset 0 0 0 5px rgba(255,255,255,0.05);
+        }
+
+        #table[data-border="solid"] {
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07);
         }
 
         #rebuy-overlay {
@@ -580,7 +659,16 @@
             #header h1 { font-size: 1rem; }
             .chip { width: 44px; height: 44px; font-size: 0.75rem; }
             .btn { padding: 8px 14px; font-size: 0.85rem; }
-            #theme-panel { width: calc(100vw - 24px); right: 12px; }
+            #theme-panel { width: auto; left: 12px; right: 12px; top: 148px; max-height: calc(100vh - 168px); }
+            .hud-btn { padding: 5px 9px; font-size: 0.72rem; }
+            #balance-display { font-size: 0.95rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
 
         @keyframes dealIn {
@@ -608,16 +696,15 @@
 </head>
 <body>
 
-<button id="theme-toggle" onclick="toggleTheme()">Table Presets</button>
 <div id="theme-panel">
-    <h3 style="color:var(--accent); margin-bottom:12px; text-align:center; font-size:1rem;">Choose a Look</h3>
-    <div class="presets-grid">
-        <button class="preset-btn" data-preset="classic">Classic Green</button>
-        <button class="preset-btn" data-preset="midnight">Midnight Blue</button>
-        <button class="preset-btn" data-preset="crimson">Crimson Red</button>
-        <button class="preset-btn" data-preset="modern">Modern Gray</button>
-        <button class="preset-btn" data-preset="vintage">Vintage Brown</button>
+    <div class="panel-heading">Table look</div>
+    <div class="presets-grid" role="group" aria-label="Table look">
+        <button class="preset-btn" type="button" data-preset="classic" aria-pressed="true"><span class="look-dot" style="background:#0d5c3b"></span>Green</button>
+        <button class="preset-btn" type="button" data-preset="midnight" aria-pressed="false"><span class="look-dot" style="background:#0a1628"></span>Midnight</button>
+        <button class="preset-btn" type="button" data-preset="vapor" aria-pressed="false"><span class="look-dot" style="background:linear-gradient(135deg,#ff4fb0,#5b2bd6)"></span>Vaporwave</button>
+        <button class="preset-btn" type="button" data-preset="water" aria-pressed="false"><span class="look-dot" style="background:linear-gradient(135deg,#0a6f8a,#021e33)"></span>Water</button>
     </div>
+    <div class="panel-note">Animated looks draw a new scene each load.</div>
     <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:0.9rem; cursor:pointer;">
         <input type="checkbox" id="hit-soft-17">
         Dealer hits soft 17
@@ -639,9 +726,14 @@
 </div>
 
 <div id="table">
+    <canvas id="felt-fx" aria-hidden="true"></canvas>
     <div id="header">
         <h1>Blackjack</h1>
-        <div id="balance-display">Balance: <span id="balance">$1000</span></div>
+        <div class="header-right">
+            <div id="balance-display">Balance: <span id="balance">$1,000</span></div>
+            <button class="hud-btn" id="sound-toggle" type="button" onclick="toggleSound()" aria-pressed="false" title="Toggle sound">🔊 Sound</button>
+            <button class="hud-btn" id="theme-toggle" type="button" onclick="toggleTheme()" aria-expanded="false" aria-controls="theme-panel">Table Look</button>
+        </div>
     </div>
 
     <div id="dealer-zone" class="zone">
@@ -656,7 +748,7 @@
             <span>TC <b id="count-tc">0.0</b></span>
             <span>SHOE <b id="count-shoe">—</b></span>
         </div>
-        <div id="result-message"></div>
+        <div id="result-message" aria-live="polite"></div>
     </div>
 
     <div id="player-zone" class="zone">
@@ -752,9 +844,9 @@
 <div id="rebuy-overlay">
     <div class="modal">
         <h3>Out of Chips</h3>
-        <p>Your balance is $0. Add $1000 to continue?</p>
+        <p>Your balance is too low to bet. Add $1,000 to continue?</p>
         <div class="modal-buttons">
-            <button class="btn btn-hit" onclick="doRebuy()">Rebuy $1000</button>
+            <button class="btn btn-hit" onclick="doRebuy()">Rebuy $1,000</button>
             <button class="btn btn-stand" onclick="location.reload()">Reset</button>
         </div>
     </div>
@@ -798,8 +890,38 @@
         _audioReady = true;
     }
 
+    // localStorage can throw (private browsing, blocked storage). Keep the game
+    // playable when it does.
+    const storage = {
+        get(key, fallback = null) {
+            try {
+                const value = localStorage.getItem(key);
+                return value === null ? fallback : value;
+            } catch (e) { return fallback; }
+        },
+        set(key, value) {
+            try { localStorage.setItem(key, String(value)); } catch (e) {}
+        }
+    };
+
+    let soundOn = storage.get('blackjack-sound', 'on') !== 'off';
+
+    function updateSoundButton() {
+        const btn = document.getElementById('sound-toggle');
+        if (!btn) return;
+        btn.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+        btn.setAttribute('aria-pressed', String(!soundOn));
+    }
+
+    function toggleSound() {
+        soundOn = !soundOn;
+        storage.set('blackjack-sound', soundOn ? 'on' : 'off');
+        updateSoundButton();
+        if (soundOn) playSound('adding_coin');
+    }
+
     function playSound(name, delay = 0) {
-        if (!_audioReady || !_soundBuffers[name]) return;
+        if (!soundOn || !_audioReady || !_soundBuffers[name]) return;
         if (_audioCtx.state === 'suspended') _audioCtx.resume();
         const src = _audioCtx.createBufferSource();
         src.buffer = _soundBuffers[name];
@@ -813,11 +935,27 @@
     }, { once: true });
 
     _loadSounds();
+    updateSoundButton();
 
     const SUITS = ['♠','♥','♦','♣'];
     const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 
-    // Presets
+    // Money is kept in dollars and can hold a half dollar, because blackjack
+    // pays 3:2 and surrender refunds half of an odd bet.
+    function money(n) {
+        const v = Math.round((Number(n) || 0) * 100) / 100;
+        const abs = Math.abs(v);
+        const [whole, cents] = abs.toFixed(2).split('.');
+        return (v < 0 ? '-$' : '$') + whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') +
+            (cents === '00' ? '' : '.' + cents);
+    }
+
+    function signedMoney(n) {
+        return (n > 0 ? '+' : '') + money(n);
+    }
+
+    // Four looks. The last two own the full table background and animate;
+    // Green and Midnight stay still. Keep the stored ids so old saves load.
     const presets = {
         classic: {
             feltColor: '#0d5c3b', feltPattern: 'diamonds',
@@ -833,34 +971,27 @@
             chips: ['#ecf0f1','#e74c3c','#2980b9','#8e44ad','#f1c40f'],
             accent: '#3498db', btnRadius: '999px', font: 'sans'
         },
-        crimson: {
-            feltColor: '#5e1f1f', feltPattern: 'crosshatch',
-            cardFace: '#fdfbf7', cardBack: '#4a0e0e', cardBackPattern: 'argyle',
-            borderStyle: 'wood', borderColor: '#4a2c2c',
-            chips: ['#f5c6aa','#c0392b','#7d3c98','#1e8449','#b9770e'],
-            accent: '#e74c3c', btnRadius: '0px', font: 'serif'
+        vapor: {
+            animated: true,
+            feltColor: '#160826', feltPattern: 'none',
+            cardFace: '#fff5fb', cardBack: '#3a0a4a', cardBackPattern: 'stripes',
+            borderStyle: 'solid', borderColor: '#3a1246',
+            chips: ['#ffe9fb','#ff3d9a','#8a3cff','#00d4ff','#ffd166'],
+            accent: '#ff5fb0', btnRadius: '8px', font: 'serif'
         },
-        modern: {
-            feltColor: '#2d2d2d', feltPattern: 'none',
-            cardFace: '#ffffff', cardBack: '#333333', cardBackPattern: 'solid',
-            borderStyle: 'solid', borderColor: '#555555',
-            chips: ['#bdc3c7','#e74c3c','#2ecc71','#3498db','#9b59b6'],
-            accent: '#f1c40f', btnRadius: '6px', font: 'sans'
-        },
-        vintage: {
-            feltColor: '#5c4332', feltPattern: 'linen',
-            cardFace: '#f3e5ab', cardBack: '#3e2723', cardBackPattern: 'stripes',
-            borderStyle: 'wood', borderColor: '#4e342e',
-            chips: ['#e6c280','#8d6e63','#a1887f','#5d4037','#3e2723'],
-            accent: '#d4a843', btnRadius: '6px', font: 'serif'
+        water: {
+            animated: true,
+            feltColor: '#02121e', feltPattern: 'none',
+            cardFace: '#f4fdff', cardBack: '#073b4c', cardBackPattern: 'stripes',
+            borderStyle: 'solid', borderColor: '#0a2f3a',
+            chips: ['#e8ffff','#45c6d8','#1a7f95','#0d4e63','#ffb38a'],
+            accent: '#6fe8ff', btnRadius: '999px', font: 'sans'
         }
     };
 
     function generateFeltPattern(color, type) {
         if (type === 'diamonds') {
             return `url("data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h20v20H0z' fill='${encodeURIComponent(color)}'/%3E%3Cpath d='M10 0l10 10-10 10L0 10z' fill='%23000000' opacity='0.2'/%3E%3C/svg%3E")`;
-        } else if (type === 'crosshatch') {
-            return `repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(0,0,0,0.1) 5px, rgba(0,0,0,0.1) 10px), repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(0,0,0,0.1) 5px, rgba(0,0,0,0.1) 10px), ${color}`;
         } else if (type === 'linen') {
             return `url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h4v4H0z' fill='${encodeURIComponent(color)}'/%3E%3Cpath d='M0 0h1v1H0zM2 2h1v1H2z' fill='%23000000' opacity='0.15'/%3E%3C/svg%3E")`;
         }
@@ -870,11 +1001,13 @@
     function generateCardBackPattern(type) {
         if (type === 'stripes') {
             return 'repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.08) 4px, rgba(255,255,255,0.08) 8px)';
-        } else if (type === 'argyle') {
-            return 'repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,255,255,0.06) 8px, rgba(255,255,255,0.06) 16px), repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(255,255,255,0.06) 8px, rgba(255,255,255,0.06) 16px)';
         }
         return 'none';
     }
+
+    // The canvas module replaces this stub at the bottom of the theme block.
+    // applyPreset can then run before it without a temporal-dead-zone error.
+    let feltFx = { set: () => false };
 
     function applyPreset(name) {
         const p = presets[name];
@@ -898,32 +1031,46 @@
         root.style.setProperty('--accent', p.accent);
         root.style.setProperty('--btn-radius', p.btnRadius);
 
-        if (p.font === 'serif') root.style.setProperty('--font-main', "'Georgia', 'Times New Roman', serif");
-        else if (p.font === 'sans') root.style.setProperty('--font-main', "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif");
-        else root.style.setProperty('--font-main', "'Courier New', Courier, monospace");
+        const table = document.getElementById('table');
+        const animated = !!p.animated;
+        const canvasReady = feltFx.set(animated ? name : 'off');
+        if (table) {
+            table.dataset.border = p.borderStyle;
+            table.classList.toggle('fx-on', animated && canvasReady);
+        }
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            const on = btn.dataset.preset === name;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', String(on));
+        });
 
-        localStorage.setItem('blackjack-theme', name);
+        root.style.setProperty('--font-main', p.font === 'sans'
+            ? "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
+            : "'Georgia', 'Times New Roman', serif");
+
+        storage.set('blackjack-theme', name);
+        if (document.getElementById('theme-panel').classList.contains('show')) setThemePanel(false);
     }
 
-    // Load saved theme or default
-    const savedTheme = localStorage.getItem('blackjack-theme') || 'classic';
-    applyPreset(savedTheme);
+    // Read saved keys. The first apply runs after the canvas is ready.
+    const savedTheme = storage.get('blackjack-theme', 'classic');
+    const savedMotion = storage.get('blackjack-motion', 'off');
 
     let dealerHitsSoft17 = false;
-    const savedHitSoft17 = localStorage.getItem('blackjack-hit-soft-17');
+    const savedHitSoft17 = storage.get('blackjack-hit-soft-17');
     dealerHitsSoft17 = savedHitSoft17 === 'true';
 
     const hitSoft17Box = document.getElementById('hit-soft-17');
     hitSoft17Box.checked = dealerHitsSoft17;
     hitSoft17Box.addEventListener('change', () => {
         dealerHitsSoft17 = hitSoft17Box.checked;
-        localStorage.setItem('blackjack-hit-soft-17', dealerHitsSoft17);
+        storage.set('blackjack-hit-soft-17', dealerHitsSoft17);
     });
 
     // --------------- SHOE SETTINGS ---------------
-    let shoeDecks = parseInt(localStorage.getItem('blackjack-decks') || '1', 10);
+    let shoeDecks = parseInt(storage.get('blackjack-decks', '1'), 10);
     if (![1, 2, 4, 6, 8].includes(shoeDecks)) shoeDecks = 1;
-    let persistentShoe = localStorage.getItem('blackjack-persistent-shoe') === 'true';
+    let persistentShoe = storage.get('blackjack-persistent-shoe') === 'true';
 
     const deckCountSel = document.getElementById('deck-count');
     deckCountSel.value = String(shoeDecks);
@@ -940,13 +1087,13 @@
 
     deckCountSel.addEventListener('change', () => {
         shoeDecks = parseInt(deckCountSel.value, 10);
-        localStorage.setItem('blackjack-decks', String(shoeDecks));
+        storage.set('blackjack-decks', shoeDecks);
         if (state.phase === 'idle' || state.phase === 'betting') resetShoe();
     });
 
     persistentShoeBox.addEventListener('change', () => {
         persistentShoe = persistentShoeBox.checked;
-        localStorage.setItem('blackjack-persistent-shoe', String(persistentShoe));
+        storage.set('blackjack-persistent-shoe', persistentShoe);
         if (state.phase === 'idle' || state.phase === 'betting') resetShoe();
         updateCountHud();
     });
@@ -958,6 +1105,403 @@
             applyPreset(preset);
         });
     });
+
+    // --------------- ANIMATED LOOKS ---------------
+    // The last two looks own the full table background and animate. Each
+    // activation builds a new random scene, and the scene stays behind every
+    // card and control. Green and Midnight stop the canvas.
+    const ANIMATED_LOOKS = ['vapor', 'water'];
+    const reduceMotion = !!(window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    feltFx = (() => {
+        const table = document.getElementById('table');
+        const canvas = document.getElementById('felt-fx');
+        const supported = !!(table && canvas && canvas.getContext);
+        let ctx = null;
+        let mode = 'off';
+        let scene = null;
+        let seed = 1;
+        let W = 0, H = 0;
+        let raf = 0, last = 0, clock = 0, resizeTimer = 0;
+        let observer = null;
+
+        // Small seeded PRNG (mulberry32), so a scene is random but repeatable.
+        function rngFrom(n) {
+            let a = n >>> 0;
+            return function () {
+                a = (a + 0x6D2B79F5) >>> 0;
+                let t = a;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function buildScene() {
+            const rng = rngFrom(seed);
+            if (mode === 'vapor') {
+                const horizon = H * 0.62;
+                return {
+                    horizon,
+                    sunX: W * (0.32 + rng() * 0.36),
+                    sunY: horizon - H * (0.16 + rng() * 0.07),
+                    sunR: Math.min(W, H) * (0.14 + rng() * 0.05),
+                    hue: 285 + rng() * 25,
+                    speed: 0.35 + rng() * 0.3,
+                    stars: Array.from({ length: 54 }, () => ({
+                        x: rng() * W,
+                        y: rng() * horizon * 0.9,
+                        r: 0.5 + rng() * 1.2,
+                        p: rng() * Math.PI * 2
+                    })),
+                    steam: Array.from({ length: 16 }, () => ({
+                        x: rng() * W,
+                        offset: rng(),
+                        r: Math.min(W, H) * (0.1 + rng() * 0.18),
+                        drift: 18 + rng() * 36,
+                        speed: 0.02 + rng() * 0.05,
+                        phase: rng() * Math.PI * 2,
+                        hue: 300 + rng() * 55,
+                        alpha: 0.1 + rng() * 0.1
+                    })),
+                    wisps: Array.from({ length: 6 }, (_, i) => ({
+                        x: i < 3 ? W * (0.3 + rng() * 0.4) : rng() * W,
+                        r: 50 + rng() * 70,
+                        offset: rng(),
+                        drift: 16 + rng() * 28,
+                        speed: 0.02 + rng() * 0.035,
+                        phase: rng() * Math.PI * 2,
+                        hue: 300 + rng() * 45,
+                        alpha: 0.12 + rng() * 0.1
+                    }))
+                };
+            }
+            if (mode === 'water') {
+                return {
+                    hue: 188 + rng() * 16,
+                    bands: Array.from({ length: 5 }, (_, i) => ({
+                        y: H * (0.28 + i * 0.17 + rng() * 0.05),
+                        amp: H * (0.025 + rng() * 0.045),
+                        len: 180 + rng() * 240,
+                        speed: 0.12 + rng() * 0.22,
+                        phase: rng() * Math.PI * 2,
+                        alpha: 0.07 + rng() * 0.07,
+                        tint: 185 + rng() * 25
+                    })),
+                    shafts: Array.from({ length: 3 }, () => ({
+                        x: rng() * W,
+                        w: 90 + rng() * 150,
+                        angle: -0.2 + rng() * 0.12,
+                        phase: rng() * Math.PI * 2,
+                        speed: 0.03 + rng() * 0.05
+                    })),
+                    bubbles: Array.from({ length: 28 }, () => ({
+                        x: rng() * W,
+                        r: 1 + rng() * 4,
+                        speed: 0.02 + rng() * 0.05,
+                        phase: rng() * Math.PI * 2,
+                        offset: rng()
+                    }))
+                };
+            }
+            return null;
+        }
+
+        function drawVapor(t) {
+            const s = scene;
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, `hsla(${s.hue}, 65%, 8%, 1)`);
+            sky.addColorStop(0.55, `hsla(${s.hue + 15}, 70%, 14%, 1)`);
+            sky.addColorStop(1, 'hsla(250, 60%, 5%, 1)');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            for (const star of s.stars) {
+                const a = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.9 + star.p));
+                ctx.fillStyle = `rgba(255,235,255,${a.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const halo = ctx.createRadialGradient(s.sunX, s.sunY, s.sunR * 0.4, s.sunX, s.sunY, s.sunR * 2.1);
+            halo.addColorStop(0, `hsla(${s.hue + 25}, 100%, 65%, 0.35)`);
+            halo.addColorStop(1, `hsla(${s.hue + 25}, 100%, 60%, 0)`);
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(s.sunX, s.sunY, s.sunR * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(s.sunX, s.sunY, s.sunR, 0, Math.PI * 2);
+            ctx.clip();
+            const sun = ctx.createLinearGradient(0, s.sunY - s.sunR, 0, s.sunY + s.sunR);
+            sun.addColorStop(0, `hsla(${s.hue + 60}, 100%, 72%, 0.95)`);
+            sun.addColorStop(1, `hsla(${s.hue + 5}, 100%, 58%, 0.9)`);
+            ctx.fillStyle = sun;
+            ctx.fillRect(s.sunX - s.sunR, s.sunY - s.sunR, s.sunR * 2, s.sunR * 2);
+            ctx.fillStyle = 'rgba(12,2,30,0.7)';
+            for (let i = 0; i < 6; i++) {
+                const y = s.sunY + s.sunR * 0.08 + i * s.sunR * 0.15;
+                ctx.fillRect(s.sunX - s.sunR, y, s.sunR * 2, 2 + i * 1.5);
+            }
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, s.horizon, W, H - s.horizon);
+            ctx.clip();
+            const scroll = (t * s.speed) % 1;
+            ctx.strokeStyle = `hsla(${s.hue + 40}, 100%, 68%, 1)`;
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 18; i++) {
+                const p = ((i / 18) + scroll) % 1;
+                const y = s.horizon + Math.pow(p, 2.3) * (H - s.horizon);
+                ctx.globalAlpha = 0.03 + p * 0.14;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 0.1;
+            for (let i = -9; i <= 9; i++) {
+                ctx.beginPath();
+                ctx.moveTo(W / 2 + i * (W * 0.01), s.horizon);
+                ctx.lineTo(W / 2 + i * (W / 5.5), H);
+                ctx.stroke();
+            }
+            ctx.restore();
+            ctx.globalAlpha = 1;
+
+            // Steam: soft blobs that rise and fade, so the look feels hot and hazy.
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const haze = ctx.createLinearGradient(0, H * 0.22, 0, H * 0.9);
+            haze.addColorStop(0, 'rgba(255,120,220,0)');
+            haze.addColorStop(0.45, 'rgba(255,120,220,0.07)');
+            haze.addColorStop(1, 'rgba(255,120,220,0.02)');
+            ctx.fillStyle = haze;
+            ctx.fillRect(0, H * 0.22, W, H * 0.68);
+            for (const st of s.steam) {
+                const cycle = (t * st.speed + st.offset) % 1;
+                const y = H + st.r - cycle * (H + st.r * 2);
+                const x = st.x + Math.sin(t * 0.18 + st.phase) * st.drift;
+                const a = st.alpha * Math.sin(cycle * Math.PI);
+                if (a <= 0.001) continue;
+                const fog = ctx.createRadialGradient(x, y, 0, x, y, st.r);
+                fog.addColorStop(0, `hsla(${st.hue}, 100%, 84%, ${a.toFixed(3)})`);
+                fog.addColorStop(1, `hsla(${st.hue}, 100%, 72%, 0)`);
+                ctx.fillStyle = fog;
+                ctx.beginPath();
+                ctx.arc(x, y, st.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            // Narrow, brighter wisps give the haze a clear upward shape.
+            for (const w of s.wisps) {
+                const cycle = (t * w.speed + w.offset) % 1;
+                const y = H + w.r * 2 - cycle * (H + w.r * 4);
+                const x = w.x + Math.sin(t * 0.28 + w.phase) * w.drift;
+                const a = w.alpha * Math.sin(cycle * Math.PI);
+                if (a <= 0.001) continue;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(0.4, 1.8);
+                const wisp = ctx.createRadialGradient(0, 0, 0, 0, 0, w.r);
+                wisp.addColorStop(0, `hsla(${w.hue}, 100%, 90%, ${a.toFixed(3)})`);
+                wisp.addColorStop(1, `hsla(${w.hue}, 100%, 78%, 0)`);
+                ctx.fillStyle = wisp;
+                ctx.beginPath();
+                ctx.arc(0, 0, w.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            const low = ctx.createLinearGradient(0, H * 0.65, 0, H);
+            low.addColorStop(0, 'rgba(255,110,210,0)');
+            low.addColorStop(1, 'rgba(255,110,210,0.18)');
+            ctx.fillStyle = low;
+            ctx.fillRect(0, H * 0.65, W, H * 0.35);
+            ctx.restore();
+        }
+
+        function drawWater(t) {
+            const s = scene;
+            const deep = ctx.createLinearGradient(0, 0, 0, H);
+            deep.addColorStop(0, `hsl(${s.hue}, 70%, 26%)`);
+            deep.addColorStop(0.45, `hsl(${s.hue - 4}, 75%, 14%)`);
+            deep.addColorStop(1, 'hsl(205, 80%, 5%)');
+            ctx.fillStyle = deep;
+            ctx.fillRect(0, 0, W, H);
+
+            const surface = ctx.createLinearGradient(0, 0, 0, H * 0.4);
+            surface.addColorStop(0, 'rgba(170,250,255,0.22)');
+            surface.addColorStop(1, 'rgba(170,250,255,0)');
+            ctx.fillStyle = surface;
+            ctx.fillRect(0, 0, W, H * 0.4);
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            for (const sh of s.shafts) {
+                const x = sh.x + Math.sin(t * sh.speed + sh.phase) * 36;
+                ctx.save();
+                ctx.translate(x, 0);
+                ctx.rotate(sh.angle);
+                const beam = ctx.createLinearGradient(-sh.w / 2, 0, sh.w / 2, 0);
+                beam.addColorStop(0, 'rgba(160,240,255,0)');
+                beam.addColorStop(0.5, 'rgba(160,240,255,0.07)');
+                beam.addColorStop(1, 'rgba(160,240,255,0)');
+                ctx.fillStyle = beam;
+                ctx.fillRect(-sh.w / 2, -H * 0.2, sh.w, H * 1.6);
+                ctx.restore();
+            }
+
+            for (const b of s.bands) {
+                const pts = [];
+                for (let x = 0; x <= W; x += 10) {
+                    const y = b.y
+                        + Math.sin((x / b.len) * Math.PI * 2 + t * b.speed + b.phase) * b.amp
+                        + Math.sin((x / b.len) * Math.PI * 1.2 - t * b.speed * 0.7 + b.phase * 2) * b.amp * 0.4;
+                    pts.push([x, y]);
+                }
+                ctx.beginPath();
+                ctx.moveTo(0, H);
+                for (const [x, y] of pts) ctx.lineTo(x, y);
+                ctx.lineTo(W, H);
+                ctx.closePath();
+                const fill = ctx.createLinearGradient(0, b.y - b.amp, 0, H);
+                fill.addColorStop(0, `hsla(${b.tint}, 90%, 72%, ${b.alpha.toFixed(3)})`);
+                fill.addColorStop(1, `hsla(${b.tint + 8}, 90%, 12%, 0)`);
+                ctx.fillStyle = fill;
+                ctx.fill();
+
+                ctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                    if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+                    else ctx.lineTo(pts[i][0], pts[i][1]);
+                }
+                ctx.strokeStyle = `hsla(${b.tint + 12}, 100%, 82%, ${(b.alpha * 0.8).toFixed(3)})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            for (const b of s.bubbles) {
+                const cycle = (t * b.speed + b.offset) % 1;
+                const y = H + 10 - cycle * (H + 20);
+                const x = b.x + Math.sin(t * 0.4 + b.phase) * 12;
+                const a = 0.12 + 0.45 * Math.sin(cycle * Math.PI);
+                if (a <= 0.01) continue;
+                ctx.strokeStyle = `rgba(200,250,255,${a.toFixed(3)})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(x, y, b.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = `rgba(230,255,255,${(a * 0.45).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(x - b.r * 0.3, y - b.r * 0.3, Math.max(0.4, b.r * 0.25), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function draw(t) {
+            if (!ctx || !scene || mode === 'off') return;
+            ctx.clearRect(0, 0, W, H);
+            if (mode === 'vapor') drawVapor(t);
+            else if (mode === 'water') drawWater(t);
+        }
+
+        function resize() {
+            if (!ctx || mode === 'off') return;
+            const nw = Math.max(1, table.clientWidth);
+            const nh = Math.max(1, table.clientHeight);
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            if (nw === W && nh === H && canvas.width === Math.round(nw * dpr)) return;
+            W = nw;
+            H = nh;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            canvas.style.width = W + 'px';
+            canvas.style.height = H + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            scene = buildScene();
+            draw(clock);
+        }
+
+        function queueResize() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resize, 120);
+        }
+
+        function frame(now) {
+            raf = 0;
+            if (mode === 'off') return;
+            if (!last) last = now;
+            clock += Math.min((now - last) / 1000, 0.05);
+            last = now;
+            draw(clock);
+            raf = requestAnimationFrame(frame);
+        }
+
+        function cancel() {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+        }
+
+        function ensure() {
+            if (ctx) return true;
+            if (!supported) return false;
+            ctx = canvas.getContext('2d');
+            if (!ctx) return false;
+            if (typeof ResizeObserver === 'function') {
+                observer = new ResizeObserver(queueResize);
+                observer.observe(table);
+            } else {
+                window.addEventListener('resize', queueResize);
+            }
+            document.addEventListener('visibilitychange', () => { last = 0; });
+            return true;
+        }
+
+        function set(name) {
+            mode = ANIMATED_LOOKS.includes(name) ? name : 'off';
+            if (mode === 'off') {
+                cancel();
+                clearTimeout(resizeTimer);
+                if (ctx) ctx.clearRect(0, 0, W, H);
+                scene = null;
+                return true;
+            }
+            if (!ensure()) {
+                mode = 'off';
+                return false;
+            }
+            seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+            W = 0;
+            H = 0;
+            clock = 0;
+            last = 0;
+            resize();
+            cancel();
+            if (reduceMotion) {
+                draw(clock);
+            } else {
+                raf = requestAnimationFrame(frame);
+            }
+            return true;
+        }
+
+        return { set };
+    })();
+
+    // Apply the saved look after the canvas module exists. A valid theme wins;
+    // an old animation-only save is the fallback.
+    const initialLook = presets[savedTheme] ? savedTheme
+        : (presets[savedMotion] && presets[savedMotion].animated ? savedMotion : 'classic');
+    applyPreset(initialLook);
 
     // --------------- GAME LOGIC (unchanged) ---------------
     let state = {
@@ -1080,8 +1624,22 @@
             else remaining.push(c);
         }
 
-        if (remaining.length === 0) return freshDeck(); // pathological: entire shoe is on the table
-        return secureShuffle(remaining);
+        // The discards go back into the shoe, so the running count must keep
+        // only the cards that are still visible on the table.
+        const finish = (deck) => {
+            if (countingEnabled()) {
+                runningCount = 0;
+                state.dealer.cards.forEach((c, i) => {
+                    if (!(state.dealer.holeHidden && i === 1)) runningCount += hiLoValue(c);
+                });
+                state.player.hands.forEach(h => h.cards.forEach(c => { runningCount += hiLoValue(c); }));
+                updateCountHud();
+            }
+            return deck;
+        };
+
+        if (remaining.length === 0) return finish(freshDeck()); // pathological: entire shoe is on the table
+        return finish(secureShuffle(remaining));
     }
 
     function cardValue(card) {
@@ -1154,6 +1712,8 @@
         if (state.dealer.holeHidden) {
             const upcard = state.dealer.cards[0];
             valEl.textContent = upcard ? (upcard.rank === 'A' ? 'A' : cardValue(upcard)) : '';
+        } else if (isBlackjack(state.dealer)) {
+            valEl.textContent = 'Blackjack';
         } else {
             const hv = handValue(state.dealer);
             valEl.textContent = hv.total + (hv.soft ? ' Soft' : '');
@@ -1184,9 +1744,9 @@
             }
 
             wrapper.innerHTML = `
-                <div class="hand-bet-label">Bet: $${hand.bet}${hand.doubled ? ' (Doubled)' : ''}${hand.surrendered ? ' (Surrendered)' : ''}</div>
+                <div class="hand-bet-label">Bet: ${money(hand.bet)}${hand.doubled ? ' (Doubled)' : ''}${hand.surrendered ? ' (Surrendered)' : ''}</div>
                 <div class="cards-row">${cardsHtml}</div>
-                <div style="margin-top:4px; font-weight:bold;">${hv.total}${hv.soft ? ' Soft' : ''}</div>
+                <div style="margin-top:4px; font-weight:bold;">${!hand.split && isBlackjack(hand) ? 'Blackjack' : hv.total + (hv.soft ? ' Soft' : '')}</div>
                 ${resultHtml}
             `;
             container.appendChild(wrapper);
@@ -1198,7 +1758,7 @@
         const el = document.getElementById('result-message');
         if (state.phase === 'idle' || state.phase === 'betting') {
             if (state.currentBet > 0) {
-                el.textContent = 'Bet placed: $' + state.currentBet;
+                el.textContent = 'Bet placed: ' + money(state.currentBet);
                 el.style.color = 'var(--accent)';
             } else {
                 el.textContent = 'Place your bet';
@@ -1225,8 +1785,8 @@
     }
 
     function updateUI() {
-        document.getElementById('balance').textContent = '$' + state.player.balance;
-        document.getElementById('current-bet').textContent = '$' + state.currentBet;
+        document.getElementById('balance').textContent = money(state.player.balance);
+        document.getElementById('current-bet').textContent = money(state.currentBet);
         document.getElementById('stat-wins').textContent = state.stats.wins;
         document.getElementById('stat-losses').textContent = state.stats.losses;
         document.getElementById('stat-pushes').textContent = state.stats.pushes;
@@ -1242,7 +1802,7 @@
         const bankrolled = 1000 + state.totalRebuys * 1000;
         const net = state.player.balance + inPlay - bankrolled;
         const netEl = document.getElementById('stat-net');
-        netEl.textContent = (net > 0 ? '+$' : net < 0 ? '-$' : '$') + Math.abs(net);
+        netEl.textContent = signedMoney(net);
         netEl.style.color = net > 0 ? 'var(--success)' : net < 0 ? 'var(--danger)' : 'var(--accent)';
         document.getElementById('stat-streak').textContent = state.stats.streak + ' (best ' + state.stats.bestStreak + ')';
 
@@ -1272,7 +1832,7 @@
 
         // Side bets
         ['pp', '21'].forEach(k => {
-            document.getElementById('sb-' + k + '-amount').textContent = '$' + state.sideBets[k];
+            document.getElementById('sb-' + k + '-amount').textContent = money(state.sideBets[k]);
             const chipsEl = document.getElementById('sb-' + k + '-chips');
             const open = bettingOpen && state.currentBet > 0;
             chipsEl.classList.toggle('disabled', !open);
@@ -1304,6 +1864,7 @@
         if (state.phase !== 'betting' && state.phase !== 'idle') return;
         if (state.player.balance >= amount) {
             playSound('adding_coin');
+            if (state.currentBet === 0) state.sideResults = { pp: null, '21': null };
             state.currentBet += amount;
             state.player.balance -= amount;
             state.phase = 'betting';
@@ -1317,6 +1878,7 @@
         state.player.balance += state.currentBet + state.sideBets.pp + state.sideBets['21'];
         state.currentBet = 0;
         state.sideBets = { pp: 0, '21': 0 };
+        state.sideResults = { pp: null, '21': null };
         updateUI();
     }
 
@@ -1394,7 +1956,7 @@
 
         if (isBlackjack(playerHand)) {
             if (state.dealer.cards[0].rank === 'A') {
-                document.getElementById('even-money-amount').textContent = '$' + playerHand.bet;
+                document.getElementById('even-money-amount').textContent = money(playerHand.bet);
                 playSound('offering_insurance');
                 document.getElementById('even-money-overlay').classList.add('show');
                 return;
@@ -1406,9 +1968,9 @@
                 setResult(playerHand, 'push', 'Push — Both Blackjack');
                 state.stats.pushes++;
             } else {
-                const payout = Math.floor(playerHand.bet * 2.5);
+                const payout = playerHand.bet * 2.5;
                 state.player.balance += payout;
-                setResult(playerHand, 'blackjack', 'Blackjack! +$' + (payout - playerHand.bet));
+                setResult(playerHand, 'blackjack', 'Blackjack! +' + money(payout - playerHand.bet));
                 state.stats.wins++;
                 state.stats.blackjacks++;
             }
@@ -1419,8 +1981,8 @@
         }
 
         if (state.dealer.cards[0].rank === 'A') {
-            const maxInsurance = Math.floor(playerHand.bet / 2);
-            document.getElementById('insurance-max').textContent = '$' + maxInsurance;
+            const maxInsurance = playerHand.bet / 2;
+            document.getElementById('insurance-max').textContent = money(maxInsurance);
             document.getElementById('btn-insurance-yes').disabled = (state.player.balance < maxInsurance);
             playSound('offering_insurance');
             document.getElementById('insurance-overlay').classList.add('show');
@@ -1431,7 +1993,7 @@
             if (isBlackjack({ cards: state.dealer.cards })) {
                 state.dealer.holeHidden = false;
                 countCard(state.dealer.cards[1]);
-                setResult(playerHand, 'loss', 'Lose — Dealer Blackjack (-$' + playerHand.bet + ')');
+                setResult(playerHand, 'loss', 'Lose — Dealer Blackjack (-' + money(playerHand.bet) + ')');
                 state.stats.losses++;
                 state.phase = 'idle';
                 updateUI();
@@ -1445,9 +2007,13 @@
     }
 
     function takeInsurance(yes) {
-        document.getElementById('insurance-overlay').classList.remove('show');
+        // Guard against a double click or a second key press: an answer is only
+        // valid while the offer is on screen.
+        const overlay = document.getElementById('insurance-overlay');
+        if (!overlay.classList.contains('show')) return;
+        overlay.classList.remove('show');
         const hand = state.player.hands[0];
-        const maxInsurance = Math.floor(hand.bet / 2);
+        const maxInsurance = hand.bet / 2;
 
         if (yes && state.player.balance >= maxInsurance) {
             state.insurance.taken = true;
@@ -1461,7 +2027,7 @@
             if (state.insurance.taken) {
                 state.player.balance += state.insurance.amount * 3;
             }
-            setResult(hand, 'loss', 'Lose — Dealer Blackjack (-$' + hand.bet + ')');
+            setResult(hand, 'loss', 'Lose — Dealer Blackjack (-' + money(hand.bet) + ')');
             state.stats.losses++;
             state.phase = 'idle';
             updateUI();
@@ -1486,7 +2052,7 @@
 
         if (hv.total > 21) {
             hand.stood = true;
-            setResult(hand, 'loss', 'Bust (-$' + hand.bet + ')');
+            setResult(hand, 'loss', 'Bust (-' + money(hand.bet) + ')');
             state.stats.losses++;
             advanceHand();
         }
@@ -1520,7 +2086,7 @@
         const hv = handValue(hand);
 
         if (hv.total > 21) {
-            setResult(hand, 'loss', 'Bust (-$' + hand.bet + ')');
+            setResult(hand, 'loss', 'Bust (-' + money(hand.bet) + ')');
             state.stats.losses++;
         }
         hand.stood = true;
@@ -1565,9 +2131,9 @@
         if (!hand || hand.cards.length !== 2 || hand.split) return;
 
         hand.surrendered = true;
-        const refund = Math.floor(hand.bet / 2);
+        const refund = hand.bet / 2;
         state.player.balance += refund;
-        setResult(hand, 'loss', 'Surrendered (-$' + (hand.bet - refund) + ')');
+        setResult(hand, 'loss', 'Surrendered (-' + money(hand.bet - refund) + ')');
         state.stats.losses++;
         advanceHand();
         updateUI();
@@ -1594,8 +2160,12 @@
         updateUI();
         await sleep(600);
 
+        // When every player hand is already resolved (bust or surrender) the
+        // dealer only reveals the hole card and does not draw. Drawing here
+        // would burn cards from the shoe and corrupt the count.
+        const anyHandLive = state.player.hands.some(h => !h.result);
         let hv = handValue(state.dealer);
-        while (hv.total < 17 || (dealerHitsSoft17 && hv.total === 17 && hv.soft)) {
+        while (anyHandLive && (hv.total < 17 || (dealerHitsSoft17 && hv.total === 17 && hv.soft))) {
             const c = draw();
             state.dealer.cards.push(c);
             playSound('card_flipped_up');
@@ -1620,14 +2190,14 @@
 
             if (dealerBust) {
                 state.player.balance += hand.bet * 2;
-                setResult(hand, 'win', 'Win — Dealer Bust (+$' + hand.bet + ')');
+                setResult(hand, 'win', 'Win — Dealer Bust (+' + money(hand.bet) + ')');
                 state.stats.wins++;
             } else if (hv.total > dealerHV.total) {
                 state.player.balance += hand.bet * 2;
-                setResult(hand, 'win', 'Win (+$' + hand.bet + ')');
+                setResult(hand, 'win', 'Win (+' + money(hand.bet) + ')');
                 state.stats.wins++;
             } else if (hv.total < dealerHV.total) {
-                setResult(hand, 'loss', 'Lose (-$' + hand.bet + ')');
+                setResult(hand, 'loss', 'Lose (-' + money(hand.bet) + ')');
                 state.stats.losses++;
             } else {
                 state.player.balance += hand.bet;
@@ -1688,9 +2258,9 @@
                 else { mult = 6; label = 'Mixed Pair'; }
                 const win = ppBet * mult;
                 state.player.balance += ppBet + win;
-                state.sideResults.pp = { text: label + ' +$' + win, color: 'var(--success)' };
+                state.sideResults.pp = { text: label + ' +' + money(win), color: 'var(--success)' };
             } else {
-                state.sideResults.pp = { text: '-$' + ppBet, color: 'var(--danger)' };
+                state.sideResults.pp = { text: '-' + money(ppBet), color: 'var(--danger)' };
             }
         }
 
@@ -1710,9 +2280,9 @@
             if (mult > 0) {
                 const win = sBet * mult;
                 state.player.balance += sBet + win;
-                state.sideResults['21'] = { text: label + ' +$' + win, color: 'var(--success)' };
+                state.sideResults['21'] = { text: label + ' +' + money(win), color: 'var(--success)' };
             } else {
-                state.sideResults['21'] = { text: '-$' + sBet, color: 'var(--danger)' };
+                state.sideResults['21'] = { text: '-' + money(sBet), color: 'var(--danger)' };
             }
         }
     }
@@ -1747,6 +2317,7 @@
         state.currentBet = state.lastBet;
         state.player.balance -= state.lastBet;
         state.phase = 'betting';
+        state.sideResults = { pp: null, '21': null };
 
         ['pp', '21'].forEach(k => {
             const amt = state.lastSideBets[k];
@@ -1761,23 +2332,26 @@
 
     // --------------- EVEN MONEY ---------------
     function takeEvenMoney(yes) {
-        document.getElementById('even-money-overlay').classList.remove('show');
+        const overlay = document.getElementById('even-money-overlay');
+        if (!overlay.classList.contains('show')) return;
+        overlay.classList.remove('show');
         const hand = state.player.hands[0];
         state.dealer.holeHidden = false;
         countCard(state.dealer.cards[1]);
 
         if (yes) {
             state.player.balance += hand.bet * 2; // stake back + 1:1 win
-            setResult(hand, 'win', 'Even Money — +$' + hand.bet);
+            setResult(hand, 'win', 'Even Money — +' + money(hand.bet));
             state.stats.wins++;
+            state.stats.blackjacks++;
         } else if (isBlackjack({ cards: state.dealer.cards })) {
             state.player.balance += hand.bet;
             setResult(hand, 'push', 'Push — Both Blackjack');
             state.stats.pushes++;
         } else {
-            const payout = Math.floor(hand.bet * 2.5);
+            const payout = hand.bet * 2.5;
             state.player.balance += payout;
-            setResult(hand, 'blackjack', 'Blackjack! +$' + (payout - hand.bet));
+            setResult(hand, 'blackjack', 'Blackjack! +' + money(payout - hand.bet));
             state.stats.wins++;
             state.stats.blackjacks++;
         }
@@ -1788,7 +2362,9 @@
     }
 
     function checkRebuy() {
-        if (state.player.balance === 0) {
+        // Half-dollar payouts are possible, so treat anything below the $1 chip
+        // as out of chips.
+        if (state.player.balance < 1) {
             setTimeout(() => {
                 document.getElementById('rebuy-overlay').classList.add('show');
             }, 600);
@@ -1802,9 +2378,23 @@
         updateUI();
     }
 
-    function toggleTheme() {
-        document.getElementById('theme-panel').classList.toggle('show');
+    function setThemePanel(open) {
+        document.getElementById('theme-panel').classList.toggle('show', open);
+        document.getElementById('theme-toggle').setAttribute('aria-expanded', String(open));
     }
+
+    function toggleTheme() {
+        setThemePanel(!document.getElementById('theme-panel').classList.contains('show'));
+    }
+
+    // Close the preset panel when the click lands outside it.
+    document.addEventListener('click', (e) => {
+        const panel = document.getElementById('theme-panel');
+        const btn = document.getElementById('theme-toggle');
+        if (!panel.classList.contains('show')) return;
+        if (panel.contains(e.target) || btn.contains(e.target)) return;
+        setThemePanel(false);
+    });
 
     // --------------- KEYBOARD SHORTCUTS ---------------
     document.addEventListener('keydown', (e) => {
@@ -1813,6 +2403,11 @@
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
         const key = e.key.toLowerCase();
+
+        if (key === 'escape') {
+            if (document.getElementById('theme-panel').classList.contains('show')) setThemePanel(false);
+            return;
+        }
 
         if (document.getElementById('insurance-overlay').classList.contains('show')) {
             if (key === 'y') { e.preventDefault(); takeInsurance(true); }

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>Blackjack Portal</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='52' font-size='58' text-anchor='middle' fill='%23d4a843'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
     <style>
         * {
             margin: 0;
@@ -40,9 +41,15 @@
         }
 
         .game-icon {
-            font-size: 4.5rem;
+            font-size: 3.2rem;
+            letter-spacing: 10px;
             margin-bottom: 0.75rem;
+            color: #d4a843;
             filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+        }
+
+        .game-icon .red {
+            color: #c0392b;
         }
 
         h1 {
@@ -115,9 +122,9 @@
 </head>
 <body>
     <div class="portal-card">
-        <div class="game-icon">🃟 ♠️ ♥️</div>
-        <h1>♠️ BLACKJACK ♣️</h1>
-        <div class="tagline">single-deck · classic feel</div>
+        <div class="game-icon" aria-hidden="true"><span>♠</span><span class="red">♥</span><span class="red">♦</span><span>♣</span></div>
+        <h1>BLACKJACK</h1>
+        <div class="tagline">single player · casino rules · 1–8 decks</div>
 
         <p style="color:#e0cfaa; font-size:0.9rem; margin-bottom:0.5rem;">
             ⚡ Authentic casino rules · Insurance, splitting, doubling & surrender
@@ -137,7 +144,7 @@
         <hr />
         <div class="info-note">
             • Full audio & table themes • Realistic betting •<br>
-            Dealer hits soft 17 option (toggle in presets).
+            Dealer hits soft 17 option (toggle in Table Look).
         </div>
     </div>
 </body>
