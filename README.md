@@ -48,4 +48,4 @@ Simple blackjack game that can be run locally.
 | R | Surrender |
 | B | Rebet |
 | C | Clear bet |
-| Y / N | Accept or decline insurance and even money |
+| Y / N | Accept or decline insurance and even money | 
